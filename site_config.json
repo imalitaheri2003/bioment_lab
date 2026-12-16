@@ -1,0 +1,20 @@
+{
+  "brand_name": "BioMent",
+  "brand_fa": "بایومنت",
+  "handle": "@bioment_lab",
+  "site_url": "https://bioment.pages.dev",
+  "github_repo": "imalitaheri2003/bioment_lab",
+  "github_branch": "main",
+  "logo_image": "assets/logo_transparent.png",
+  "hero_description": "سفری به تازه‌های بیوتکنولوژی و دنیای زیست‌شناسی",
+  "nav_links": [
+    { "label": "خانه", "href": "#top" }
+  ],
+  "socials": [
+    { "label": "Telegram", "name": "Telegram", "url": "https://t.me/bioment_lab" },
+    { "label": "Instagram", "name": "Instagram", "url": "https://instagram.com/bioment_lab" },
+    { "label": "YouTube", "name": "YouTube", "url": "https://youtube.com/@bioment_lab" },
+    { "label": "X", "name": "X", "url": "https://x.com/bioment_lab" },
+    { "label": "LinkedIn", "name": "LinkedIn", "url": "https://linkedin.com/company/bioment_lab" }
+  ]
+}
