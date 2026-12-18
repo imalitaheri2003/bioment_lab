@@ -970,51 +970,49 @@ def render_admin_html(cfg: dict) -> str:
       </div>
       <form id="postForm">
         <input type="hidden" id="editIndex" value="-1">
+        <input type="hidden" id="pJalali">
         <div class="field">
           <label>عنوان مطلب</label>
           <input id="pTitle" required placeholder="مثلاً: کشف مکانیسم تازه ترمیم DNA در نورون‌ها">
         </div>
+        <div class="field">
+          <label>توضیحات / متن مطلب</label>
+          <textarea id="pBody" style="min-height:130px;" required placeholder="متن یا توضیح مطلب را اینجا بنویس..."></textarea>
+        </div>
         <div class="grid-2">
           <div class="field">
-            <label>دسته‌بندی</label>
+            <label>لینک (اختیاری)</label>
+            <input id="pSourceUrl" class="ltr" placeholder="https://...">
+          </div>
+          <div class="field">
+            <label>دسته‌بندی (اختیاری)</label>
             <select id="pType">
               <option value="news">تازه‌ها</option>
               <option value="analysis">مقاله‌خوانی</option>
             </select>
           </div>
-          <div class="field">
-            <label>برچسب موضوعی (اختیاری)</label>
-            <input id="pHashtag" placeholder="مثلاً: علوم اعصاب">
-          </div>
         </div>
-        <div class="field">
-          <label>خلاصه کوتاه (برای صفحه اصلی)</label>
-          <textarea id="pSummary" style="min-height:76px;" required placeholder="۲ تا ۳ خط خلاصه روشن و جذاب..."></textarea>
-        </div>
-        <div class="field">
-          <label>متن کامل مطلب</label>
-          <textarea id="pBody" required placeholder="متن کامل خبر یا تحلیل..."></textarea>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>نام منبع</label>
-            <input id="pSourceName" placeholder="مثلاً: Nature / BioMent">
+        <details style="margin:6px 0 14px; color:var(--text-muted); font-size:0.84rem;">
+          <summary style="cursor:pointer; margin-bottom:10px;">گزینه‌های بیشتر (اختیاری: نام منبع، یوتیوب، برچسب، خلاصه مجزا)</summary>
+          <div class="grid-2">
+            <div class="field">
+              <label>نام منبع</label>
+              <input id="pSourceName" placeholder="مثلاً: Nature / BioMent">
+            </div>
+            <div class="field">
+              <label>برچسب موضوعی</label>
+              <input id="pHashtag" placeholder="مثلاً: علوم اعصاب">
+            </div>
           </div>
           <div class="field">
-            <label>لینک منبع اصلی</label>
-            <input id="pSourceUrl" class="ltr" placeholder="https://...">
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label>لینک ویدیو یوتیوب (اختیاری)</label>
+            <label>لینک ویدیو یوتیوب</label>
             <input id="pYoutube" class="ltr" placeholder="https://youtube.com/...">
           </div>
           <div class="field">
-            <label>تاریخ شمسی</label>
-            <input id="pJalali">
+            <label>خلاصه کوتاه مجزا برای صفحه اصلی (اگر خالی باشد خودکار از متن برداشته می‌شود)</label>
+            <textarea id="pSummary" style="min-height:68px;" placeholder="اختیاری..."></textarea>
           </div>
-        </div>
+        </details>
         <div class="btn-row">
           <button type="submit" class="btn btn-primary" id="publishBtn">انتشار در سایت</button>
           <button type="button" id="downloadBtn" class="btn btn-secondary">دانلود posts.json</button>
@@ -1066,7 +1064,7 @@ def render_admin_html(cfg: dict) -> str:
       return btoa(unescape(encodeURIComponent(str)));
     }}
     function b64DecodeUnicode(b64) {{
-      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
+      return decodeURIComponent(escape(atob(b64.replace(/\\n/g, ''))));
     }}
 
     async function loadPosts() {{
@@ -1103,7 +1101,7 @@ def render_admin_html(cfg: dict) -> str:
       const branch = el('ghBranch').value.trim() || 'main';
       if (!token || !repo) throw new Error('توکن گیت‌هاب وارد نشده است.');
 
-      const content = b64EncodeUnicode(JSON.stringify(currentPosts, null, 2) + '\n');
+      const content = b64EncodeUnicode(JSON.stringify(currentPosts, null, 2) + '\\n');
       const body = {{ message: commitMsg, content, branch }};
       if (currentSha) body.sha = currentSha;
 
@@ -1204,7 +1202,7 @@ def render_admin_html(cfg: dict) -> str:
         type: el('pType').value,
         hashtag: el('pHashtag').value.trim(),
         title: el('pTitle').value.trim(),
-        summary: el('pSummary').value.trim(),
+        summary: el('pSummary').value.trim() || (el('pBody').value.trim().slice(0, 160) + (el('pBody').value.trim().length > 160 ? '...' : '')),
         body: el('pBody').value.trim(),
         source_name: el('pSourceName').value.trim() || 'BioMent',
         source_url: el('pSourceUrl').value.trim() || '#',
@@ -1219,7 +1217,7 @@ def render_admin_html(cfg: dict) -> str:
         el('publishBtn').disabled = true;
         await commitPosts((idx >= 0 ? 'Update: ' : 'Publish: ') + postObj.title);
         resetForm();
-        showStatus('منتشر شد! کلودفلر تا حدود ۳۰ ثانیه سایت را خودکار آپدیت می‌کند.', true);
+        showStatus('منتشر شد! گیت‌هاب تا حدود ۳۰ تا ۶۰ ثانیه سایت را خودکار آپدیت می‌کند.', true);
       }} catch (err) {{
         showStatus(err.message, false);
       }} finally {{
