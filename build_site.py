@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-BioMent Static Site & SEO Generator — Deep Cellular Neon Edition (Clean Linear)
+BioMent Static Site & SEO Generator — Dark Comic Halftone Edition
 Reads:  site_config.json, archive/posts.json
 Writes: dist/index.html, dist/posts/<slug>.html, dist/manifest.json, dist/sitemap.xml, dist/robots.txt
 """
@@ -18,11 +18,11 @@ DIST_DIR = ROOT / "dist"
 POSTS_DIR = DIST_DIR / "posts"
 
 SOCIAL_ICONS = {
-    "Telegram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 4.5L2.5 11.8l6.8 2.4 2.6 6.8 3.6-4.1 4.6 3.3 1.4-15.7z"/><path d="M9.3 14.2l8.2-6.7"/></svg>',
-    "Instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
-    "YouTube": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>',
-    "X": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M20 4L4 20"/></svg>',
-    "LinkedIn": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0"/></svg>',
+    "Telegram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 4.5L2.5 11.8l6.8 2.4 2.6 6.8 3.6-4.1 4.6 3.3 1.4-15.7z"/><path d="M9.3 14.2l8.2-6.7"/></svg>',
+    "Instagram": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    "YouTube": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none"/></svg>',
+    "X": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M20 4L4 20"/></svg>',
+    "LinkedIn": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 0 0-4 0"/></svg>',
 }
 
 
@@ -38,18 +38,33 @@ def load_json(path: Path, default):
         return json.load(f)
 
 
+def resolve_logo_data_uri() -> str:
+    """Embeds assets/logo_transparent.png or logo file if present, otherwise returns fallback SVG."""
+    for candidate in (
+        ROOT / "assets" / "logo_transparent.png",
+        ROOT / "assets" / "logo.png",
+        ROOT / "assets" / "logo.jpg",
+    ):
+        if candidate.exists():
+            mime = "image/png" if candidate.suffix.lower() == ".png" else "image/jpeg"
+            b64 = base64.b64encode(candidate.read_bytes()).decode("ascii")
+            return f"data:{mime};base64,{b64}"
+    return ""
+
+
 BASE_CSS = """
 :root {
-  --bg: #030604;
-  --bg-panel: rgba(5, 11, 7, 0.72);
-  --bg-hover: rgba(98, 255, 46, 0.05);
-  --hairline: rgba(255, 255, 255, 0.09);
-  --hairline-green: rgba(98, 255, 46, 0.25);
-  --neon: #62ff2e;
-  --emerald: #10b981;
-  --text: #f3f7f4;
-  --text-muted: #8e9e95;
-  --text-dim: #55635b;
+  --bg: #0b0d0b;
+  --paper-card: #121512;
+  --paper-elevated: #171b16;
+  --ink: #050605;
+  --cream: #f4efe1;
+  --lime: #b8f332;
+  --lime-deep: #729e18;
+  --text: #f4efe1;
+  --text-muted: #b7b3a6;
+  --text-dim: #7b7f74;
+  --border-w: 2px;
   --max-w: 940px;
 }
 
@@ -59,13 +74,14 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
-  line-height: 1.75;
+  line-height: 1.78;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   min-height: 100vh;
 }
 a { color: inherit; text-decoration: none; }
 
+/* بوم زنده عناصر زیستی کمیکی */
 #cellCanvas {
   position: fixed;
   inset: 0;
@@ -75,13 +91,28 @@ a { color: inherit; text-decoration: none; }
   z-index: 0;
 }
 
+/* بافت کاغذ مشکی مات + هاله نقطه‌ای رادیال هافتون */
 .lab-grid-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background:
-    radial-gradient(circle at 50% 24%, rgba(98, 255, 46, 0.05) 0%, rgba(3, 6, 4, 0.35) 38%, rgba(3, 6, 4, 0.78) 100%);
+  background-image:
+    radial-gradient(circle, rgba(184, 243, 50, 0.14) 1.3px, transparent 1.5px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  background-size: 10px 10px, 180px 180px;
+  -webkit-mask-image: radial-gradient(ellipse 68% 54% at 50% 24%, #000 0%, rgba(0, 0, 0, 0.45) 48%, rgba(0, 0, 0, 0.18) 100%);
+  mask-image: radial-gradient(ellipse 68% 54% at 50% 24%, #000 0%, rgba(0, 0, 0, 0.45) 48%, rgba(0, 0, 0, 0.18) 100%);
+}
+
+.paper-grain-base {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.42;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='0.09'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
 
 .container {
@@ -92,31 +123,43 @@ a { color: inherit; text-decoration: none; }
   padding: 0 24px;
 }
 
+/* نوار بالا با خط مرکبی ضخیم و سایه آفست سبز */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 50;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  background: rgba(3, 6, 4, 0.78);
-  border-bottom: 1px solid var(--hairline);
+  background: var(--bg);
+  border-bottom: 2.5px solid var(--cream);
+  box-shadow: 0 3px 0 var(--lime);
 }
 .navbar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
+  height: 62px;
   gap: 16px;
 }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
   font-size: 0.85rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
-.nav-links a { transition: color 0.18s ease; }
-.nav-links a:hover { color: var(--neon); }
+.nav-links a {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  transition: all 0.16s ease;
+}
+.nav-links a:hover {
+  color: var(--ink);
+  background: var(--lime);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 var(--cream);
+  transform: translate(-1px, -1px);
+}
 
 .social-cluster {
   display: flex;
@@ -124,47 +167,54 @@ a { color: inherit; text-decoration: none; }
   gap: 10px;
 }
 .handle-badge {
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--text);
-  opacity: 0.88;
-  padding-inline-start: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--lime);
+  padding: 2px 10px;
+  border-radius: 999px;
   direction: ltr;
 }
-.social-icons { display: flex; align-items: center; gap: 6px; }
+.social-icons { display: flex; align-items: center; gap: 7px; }
 .social-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  color: var(--text-muted);
-  border: 1px solid var(--hairline);
-  transition: all 0.2s ease;
+  background: var(--paper-card);
+  color: var(--cream);
+  border: 2px solid var(--cream);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: all 0.16s ease;
 }
 .social-btn svg { width: 14px; height: 14px; }
 .social-btn:hover {
-  color: var(--neon);
-  border-color: var(--neon);
-  background: rgba(98, 255, 46, 0.08);
-  transform: translateY(-1px);
+  color: var(--ink);
+  background: var(--lime);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--cream);
+  transform: translate(-1px, -1px);
 }
 
-/* هدر با فاصله تنفس کافی از بخش مطالب */
+/* هدر مرکزی با حال‌وهوای پنل اصلی کمیک */
 .hero {
   position: relative;
-  padding: 74px 0 78px;
-  border-bottom: 1px solid var(--hairline);
+  padding: 68px 0 74px;
+  border-bottom: 2.5px dashed rgba(244, 239, 225, 0.22);
 }
 .hero-hud-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--text-dim);
-  margin-bottom: 32px;
+  margin-bottom: 30px;
   direction: ltr;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -172,12 +222,19 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 3px 10px;
+  border: 1.5px solid rgba(244, 239, 225, 0.22);
+  background: rgba(18, 21, 18, 0.85);
+  border-radius: 999px;
+  color: var(--cream);
 }
 .hud-tag::before {
   content: '';
-  width: 18px;
-  height: 1px;
-  background: var(--hairline-green);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lime);
+  border: 1px solid var(--ink);
 }
 
 .hero-center {
@@ -185,46 +242,54 @@ a { color: inherit; text-decoration: none; }
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 14px;
 }
 .logo-orbit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transition: transform 0.22s ease;
+}
+.logo-orbit:hover {
+  transform: translate(-2px, -2px);
 }
 .bioment-transparent-img {
   display: block;
-  width: 158px;
+  width: 184px;
   height: auto;
-  filter: drop-shadow(0 0 26px rgba(98, 255, 46, 0.28));
   animation: breatheCell 6s ease-in-out infinite;
 }
 @keyframes breatheCell {
   0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-4px) scale(1.02); }
+  50% { transform: translateY(-3px) scale(1.018); }
 }
 
 .hero-wordmark {
-  font-size: clamp(2.1rem, 4.5vw, 2.9rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.2rem, 4.8vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
   line-height: 1.15;
+  color: var(--cream);
+  text-shadow: 3px 3px 0 var(--ink), 5px 5px 0 var(--lime);
 }
 .hero-wordmark .ment {
-  color: var(--neon);
-  text-shadow: 0 0 26px rgba(98, 255, 46, 0.25);
+  color: var(--lime);
+  text-shadow: 3px 3px 0 var(--ink), 5px 5px 0 var(--cream);
 }
 .hero-brand-fa {
   font-size: 1rem;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--text-muted);
-  max-width: 540px;
+  max-width: 560px;
 }
 
-/* بخش یکپارچه «زیر میکروسکوپ» */
+/* بخش یکپارچه «زیر میکروسکوپ» با پنل‌های کمیکی */
 .feed-section {
-  padding: 58px 0 88px;
+  padding: 54px 0 88px;
 }
 .toolbar {
   display: flex;
@@ -232,91 +297,110 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-bottom: 20px;
+  padding-bottom: 24px;
 }
 .section-heading {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--cream);
 }
 .live-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: var(--neon);
-  box-shadow: 0 0 12px var(--neon);
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--cream);
   animation: pulseDot 2.4s ease-in-out infinite;
 }
 @keyframes pulseDot {
-  0%, 100% { opacity: 0.65; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.15); }
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.15); }
 }
 .section-count {
   font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--neon);
-  background: rgba(98, 255, 46, 0.08);
-  border: 1px solid var(--hairline-green);
-  padding: 1px 9px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--cream);
+  padding: 1px 10px;
   border-radius: 999px;
 }
 
-.search-box { position: relative; flex: 1 1 220px; max-width: 280px; }
+.search-box { position: relative; flex: 1 1 240px; max-width: 300px; }
 .search-box input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--hairline);
-  color: var(--text);
+  background: var(--paper-card);
+  border: 2px solid var(--cream);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--cream);
   font-family: inherit;
-  font-size: 0.84rem;
-  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 9px 16px;
   border-radius: 999px;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: all 0.16s ease;
 }
 .search-box input:focus {
-  border-color: var(--neon);
-  background: rgba(98, 255, 46, 0.04);
+  border-color: var(--lime);
+  box-shadow: 3px 3px 0 var(--lime);
+  transform: translate(-1px, -1px);
 }
 .search-box input::placeholder { color: var(--text-dim); }
 
 .post-list {
-  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .post-row {
   display: grid;
-  grid-template-columns: 64px 1fr auto;
+  grid-template-columns: 58px 1fr auto;
   align-items: center;
-  gap: 20px;
-  padding: 24px 14px;
-  border-bottom: 1px solid var(--hairline);
-  transition: background 0.2s ease, padding-inline 0.2s ease, border-color 0.2s ease;
+  gap: 18px;
+  padding: 20px 22px;
+  background: var(--paper-card);
+  border: var(--border-w) solid var(--cream);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
 }
 .post-row:hover {
-  background: var(--bg-hover);
-  border-bottom-color: var(--hairline-green);
-  padding-inline: 20px;
+  background: var(--paper-elevated);
+  border-color: var(--lime);
+  box-shadow: 5px 5px 0 var(--lime);
+  transform: translate(-2px, -2px);
 }
 .row-index {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-dim);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--lime);
+  border-radius: 10px;
+  padding: 6px 0;
   direction: ltr;
   text-align: center;
-  transition: color 0.2s ease;
+  transition: all 0.16s ease;
 }
-.post-row:hover .row-index { color: var(--neon); }
+.post-row:hover .row-index {
+  background: var(--lime);
+  box-shadow: 2px 2px 0 var(--cream);
+}
 
 .row-content { min-width: 0; }
 .row-top-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-size: 0.76rem;
   color: var(--text-muted);
   margin-bottom: 6px;
@@ -324,27 +408,29 @@ a { color: inherit; text-decoration: none; }
 .pill {
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(98, 255, 46, 0.08);
-  color: var(--neon);
-  border: 1px solid var(--hairline-green);
-  font-weight: 600;
+  background: var(--lime);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-weight: 800;
   font-size: 0.72rem;
 }
 .pill.analysis {
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
-  border-color: var(--hairline);
+  background: var(--cream);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
 }
 .row-content h3 {
-  font-size: 1.06rem;
-  font-weight: 700;
-  line-height: 1.5;
+  font-size: 1.07rem;
+  font-weight: 800;
+  line-height: 1.48;
   margin-bottom: 5px;
-  transition: color 0.2s ease;
+  color: var(--cream);
+  transition: color 0.16s ease;
 }
-.post-row:hover .row-content h3 { color: var(--neon); }
+.post-row:hover .row-content h3 { color: var(--lime); }
 .row-content p {
-  font-size: 0.88rem;
+  font-size: 0.89rem;
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -356,42 +442,64 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 17px;
+  padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid var(--hairline-green);
-  color: var(--neon);
+  border: 2px solid var(--cream);
+  background: var(--bg);
+  color: var(--cream);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 800;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  box-shadow: 2px 2px 0 var(--lime);
+  transition: all 0.16s ease;
 }
 .post-row:hover .outline-cta {
-  background: var(--neon);
-  color: #030604;
-  border-color: var(--neon);
+  background: var(--lime);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--cream);
 }
 
+/* صفحه مقاله به سبک صفحه اصلی کمیک */
 .article-wrap {
-  max-width: 760px;
-  margin: 56px auto 76px;
-  padding: 36px 28px;
-  background: var(--bg-panel);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--hairline);
-  border-top-color: var(--hairline-green);
-  border-radius: 18px;
+  max-width: 780px;
+  margin: 54px auto 78px;
+  padding: 36px 30px;
+  background: var(--paper-card);
+  border: 2.5px solid var(--cream);
+  border-radius: 16px;
+  box-shadow: 7px 7px 0 var(--lime);
 }
 .back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--neon);
-  font-size: 0.86rem;
-  font-weight: 600;
-  margin-bottom: 22px;
+  color: var(--ink);
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--cream);
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 24px;
+  transition: transform 0.15s ease;
 }
-.article-wrap h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.4; margin-bottom: 16px; }
-.article-body { color: #dce4df; font-size: 1.02rem; white-space: pre-line; margin: 24px 0 32px; }
+.back-link:hover { transform: translate(-1px, -1px); }
+.article-wrap h1 {
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  font-weight: 900;
+  line-height: 1.4;
+  margin: 14px 0 18px;
+  color: var(--cream);
+}
+.article-body {
+  color: #e8e3d3;
+  font-size: 1.03rem;
+  line-height: 1.9;
+  white-space: pre-line;
+  margin: 24px 0 32px;
+}
 .source-box {
   display: flex;
   flex-wrap: wrap;
@@ -400,8 +508,9 @@ a { color: inherit; text-decoration: none; }
   gap: 12px;
   padding: 16px 20px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--hairline);
+  background: var(--paper-elevated);
+  border: 2px solid var(--cream);
+  box-shadow: 3px 3px 0 var(--ink);
   font-size: 0.88rem;
 }
 .btn-primary {
@@ -409,12 +518,33 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   padding: 8px 18px;
   border-radius: 999px;
-  background: var(--neon);
-  color: #030604;
-  font-weight: 700;
+  background: var(--lime);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--cream);
+  font-weight: 800;
   font-size: 0.84rem;
+  transition: transform 0.15s ease;
 }
-.empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); display: none; }
+.btn-primary:hover { transform: translate(-1px, -1px); }
+
+.empty-state {
+  text-align: center;
+  padding: 46px 20px;
+  background: var(--paper-card);
+  border: 2px dashed rgba(244, 239, 225, 0.35);
+  border-radius: 14px;
+  color: var(--text-muted);
+  display: none;
+}
+
+.site-footer {
+  border-top: 2px dashed rgba(244, 239, 225, 0.18);
+  padding: 26px 0 42px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bioment-transparent-img, .live-dot { animation: none; }
@@ -423,11 +553,17 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 720px) {
   .nav-links { display: none; }
   .navbar-inner { justify-content: center; }
-  .hero { padding: 54px 0 58px; }
-  .feed-section { padding: 42px 0 68px; }
-  .post-row { grid-template-columns: 1fr; gap: 12px; padding: 18px 8px; }
-  .row-index { text-align: right; }
-  .hero-hud-row { font-size: 0.65rem; }
+  .hero { padding: 48px 0 54px; }
+  .feed-section { padding: 38px 0 64px; }
+  .post-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px 16px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .row-index { width: 52px; }
+  .hero-hud-row { font-size: 0.64rem; }
+  .article-wrap { padding: 24px 18px; box-shadow: 4px 4px 0 var(--lime); }
 }
 """
 
@@ -449,13 +585,18 @@ function applySearch() {
 }
 if (searchInput) searchInput.addEventListener('input', applySearch);
 
-// ۲) بوم زنده المان‌های کاملاً قابل تشخیص زیست‌شناسی (DNA، نورون، سلول با اندامک، ویروس، باکتری)
+// ۲) بوم زنده المان‌های زیست‌شناسی به سبک کمیکی (خط استخوانی + سایه آفست سبز اسیدی + هافتون)
 const canvas = document.getElementById('cellCanvas');
 if (canvas) {
   const ctx = canvas.getContext('2d');
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let w = 0, h = 0, rafId = null, t = 0;
   const mouse = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+
+  const CREAM = '#f4efe1';
+  const LIME = '#b8f332';
+  const INK = '#050605';
+  const LIME_DARK = '#4d6f12';
 
   function resize() {
     w = canvas.width = window.innerWidth;
@@ -481,354 +622,354 @@ if (canvas) {
     c.closePath();
   }
 
-  // چیدمان متعادل در سمت چپ و راست تا مرکز زیر لوگو کاملاً تمیز بماند
+  function drawHalftoneDots(c, cx, cy, r, color, step = 6.5) {
+    c.save();
+    c.fillStyle = color;
+    for (let dx = -r; dx <= r; dx += step) {
+      for (let dy = -r; dy <= r; dy += step) {
+        if (dx * dx + dy * dy <= r * r * 0.85 && dx + dy > -r * 0.15) {
+          c.beginPath();
+          c.arc(cx + dx, cy + dy, 1.35, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+    }
+    c.restore();
+  }
+
+  // چیدمان متعادل در سمت چپ و راست تا مرکز زیر لوگو تمیز بماند
   const bioSpecs = [
-    { kind: 'dna', side: 'left', xF: 0.11, yF: 0.24, r: 34, angle: -0.42 },
-    { kind: 'neuron', side: 'right', xF: 0.87, yF: 0.23, r: 36, angle: 0.2 },
-    { kind: 'cell', side: 'left', xF: 0.15, yF: 0.58, r: 38, angle: 0.1 },
-    { kind: 'virus', side: 'right', xF: 0.85, yF: 0.56, r: 29, angle: -0.25 },
-    { kind: 'bacterium', side: 'left', xF: 0.09, yF: 0.84, r: 30, angle: 0.35 },
-    { kind: 'dna', side: 'right', xF: 0.90, yF: 0.83, r: 30, angle: 0.48 },
-    { kind: 'cell', side: 'right', xF: 0.77, yF: 0.39, r: 24, angle: -0.15 },
-    { kind: 'virus', side: 'left', xF: 0.22, yF: 0.38, r: 22, angle: 0.3 }
+    { kind: 'dna', side: 'left', xF: 0.10, yF: 0.25, r: 34, angle: -0.42 },
+    { kind: 'neuron', side: 'right', xF: 0.88, yF: 0.24, r: 35, angle: 0.2 },
+    { kind: 'cell', side: 'left', xF: 0.14, yF: 0.59, r: 36, angle: 0.1 },
+    { kind: 'virus', side: 'right', xF: 0.86, yF: 0.57, r: 28, angle: -0.25 },
+    { kind: 'bacterium', side: 'left', xF: 0.09, yF: 0.85, r: 29, angle: 0.32 },
+    { kind: 'dna', side: 'right', xF: 0.90, yF: 0.84, r: 29, angle: 0.45 },
+    { kind: 'cell', side: 'right', xF: 0.78, yF: 0.39, r: 23, angle: -0.15 },
+    { kind: 'virus', side: 'left', xF: 0.21, yF: 0.39, r: 21, angle: 0.3 }
   ];
 
   const items = bioSpecs.map((sp, i) => ({
     x: sp.xF * w,
     y: sp.yF * h,
-    vx: (Math.random() - 0.5) * 0.18,
-    vy: (Math.random() - 0.5) * 0.18,
+    vx: (Math.random() - 0.5) * 0.14,
+    vy: (Math.random() - 0.5) * 0.14,
     r: sp.r,
     kind: sp.kind,
     angle: sp.angle,
-    spin: (Math.random() - 0.5) * 0.0022,
-    phase: i * 1.1,
-    alpha: i < 6 ? 0.32 : 0.20
+    spin: (Math.random() - 0.5) * 0.0018,
+    phase: i * 1.15,
+    alpha: i < 6 ? 0.34 : 0.20
   }));
+
+  function strokeWithOffset(pathFn, lineW, ox, oy) {
+    ctx.save();
+    ctx.translate(ox, oy);
+    ctx.strokeStyle = LIME;
+    ctx.lineWidth = lineW;
+    pathFn();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = CREAM;
+    ctx.lineWidth = lineW;
+    pathFn();
+    ctx.stroke();
+  }
 
   function drawBioItem(item, cx, cy) {
     const s = item.r;
-    const pulse = 1 + Math.sin(t * 0.018 + item.phase) * 0.035;
+    const pulse = 1 + Math.sin(t * 0.016 + item.phase) * 0.025;
     const rad = s * pulse;
 
-    // هاله نئونی ملایم پشت هر المان زیستی
-    const glow = ctx.createRadialGradient(cx, cy, rad * 0.1, cx, cy, rad * 1.55);
-    glow.addColorStop(0, `rgba(98, 255, 46, ${item.alpha * 0.35})`);
-    glow.addColorStop(0.55, `rgba(16, 185, 129, ${item.alpha * 0.14})`);
-    glow.addColorStop(1, 'rgba(3, 6, 4, 0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad * 1.55, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.save();
+    ctx.globalAlpha = item.alpha;
     ctx.translate(cx, cy);
     ctx.rotate(item.angle);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    const neon = `rgba(98, 255, 46, ${item.alpha + 0.16})`;
-    const emerald = `rgba(16, 185, 129, ${item.alpha + 0.1})`;
-    const white = `rgba(243, 247, 244, ${item.alpha * 0.95})`;
-
     if (item.kind === 'dna') {
-      // مارپیچ دوتایی DNA کاملاً واضح با پله‌های جفت‌باز
       const len = rad * 1.65;
       const amp = rad * 0.42;
-      ctx.lineWidth = 2.0;
-      for (let dir = -1; dir <= 1; dir += 2) {
-        ctx.strokeStyle = dir === 1 ? neon : white;
-        ctx.beginPath();
-        for (let x = -len; x <= len; x += 4) {
-          const y = Math.sin(x * 0.11 + t * 0.025) * amp * dir;
-          if (x === -len) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-      ctx.strokeStyle = emerald;
-      ctx.lineWidth = 1.3;
+      // پله‌های جفت‌باز کمیکی
       for (let x = -len + 8; x <= len - 8; x += 11) {
-        const y = Math.sin(x * 0.11 + t * 0.025) * amp;
+        const y = Math.sin(x * 0.11 + t * 0.022) * amp;
+        ctx.strokeStyle = LIME;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.moveTo(x, y);
+        ctx.lineTo(x, 0);
+        ctx.stroke();
+        ctx.strokeStyle = CREAM;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
         ctx.lineTo(x, -y);
         ctx.stroke();
       }
-    } else if (item.kind === 'cell') {
-      // سلول زیستی با غشا، هسته، هستک و میتوکندری
-      ctx.strokeStyle = white;
-      ctx.fillStyle = `rgba(16, 185, 129, ${item.alpha * 0.25})`;
-      ctx.lineWidth = 1.7;
-      ctx.beginPath();
-      for (let i = 0; i <= 36; i++) {
-        const a = (i / 36) * Math.PI * 2;
-        const rWob = rad + Math.sin(a * 4 + t * 0.02 + item.phase) * (rad * 0.05);
-        const px = Math.cos(a) * rWob, py = Math.sin(a) * rWob;
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      for (let dir = -1; dir <= 1; dir += 2) {
+        strokeWithOffset(() => {
+          ctx.beginPath();
+          for (let x = -len; x <= len; x += 4) {
+            const y = Math.sin(x * 0.11 + t * 0.022) * amp * dir;
+            if (x === -len) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+        }, 2.4, 2.5, 2.5);
       }
-      ctx.closePath();
+    } else if (item.kind === 'cell') {
+      const cellPath = () => {
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const rWob = rad + Math.sin(a * 4 + t * 0.018 + item.phase) * (rad * 0.05);
+          const px = Math.cos(a) * rWob, py = Math.sin(a) * rWob;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      };
+      ctx.save();
+      ctx.translate(3, 3);
+      ctx.strokeStyle = LIME;
+      ctx.lineWidth = 2.4;
+      cellPath();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#121512';
+      cellPath();
       ctx.fill();
+      ctx.strokeStyle = CREAM;
+      ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // هسته و هستک
-      ctx.fillStyle = `rgba(98, 255, 46, ${item.alpha * 0.55})`;
-      ctx.strokeStyle = neon;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.arc(rad * 0.1, -rad * 0.06, rad * 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = neon;
-      ctx.beginPath(); ctx.arc(rad * 0.14, -rad * 0.08, rad * 0.12, 0, Math.PI * 2); ctx.fill();
+      // هسته سبز هافتون‌دار
+      ctx.fillStyle = LIME;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(rad * 0.1, -rad * 0.06, rad * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      drawHalftoneDots(ctx, rad * 0.1, -rad * 0.06, rad * 0.34, LIME_DARK, 5.2);
 
-      // اندامک‌های بیضی داخل سیتوپلاسم
-      ctx.strokeStyle = emerald;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.ellipse(-rad * 0.46, rad * 0.28, rad * 0.18, rad * 0.09, 0.5, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(-rad * 0.35, -rad * 0.42, rad * 0.14, rad * 0.08, -0.4, 0, Math.PI * 2); ctx.stroke();
+      // هایلایت کمیکی سفید روی هسته
+      ctx.fillStyle = CREAM;
+      ctx.beginPath();
+      ctx.arc(rad * 0.0, -rad * 0.18, rad * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // میتوکندری ساده
+      ctx.strokeStyle = LIME;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(-rad * 0.45, rad * 0.28, rad * 0.18, rad * 0.09, 0.5, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (item.kind === 'neuron') {
-      // یاخته عصبی با جسم سلولی، هسته، دندریت‌ها و آکسون بلند
-      ctx.strokeStyle = neon;
-      ctx.lineWidth = 1.5;
-      // دندریت‌های شاخه‌دار
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.3;
-        if (Math.abs(a - Math.PI) < 0.45) continue;
-        const x1 = Math.cos(a) * rad * 0.38;
-        const y1 = Math.sin(a) * rad * 0.38;
-        const x2 = Math.cos(a) * rad * 1.15;
-        const y2 = Math.sin(a) * rad * 1.15;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 + Math.cos(a + 0.4) * rad * 0.35, y2 + Math.sin(a + 0.4) * rad * 0.35); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 + Math.cos(a - 0.4) * rad * 0.35, y2 + Math.sin(a - 0.4) * rad * 0.35); ctx.stroke();
-      }
-      // آکسون و غلاف میلین
-      ctx.strokeStyle = white;
-      ctx.lineWidth = 1.7;
-      ctx.beginPath(); ctx.moveTo(-rad * 0.4, 0); ctx.lineTo(-rad * 1.85, rad * 0.15); ctx.stroke();
-      ctx.fillStyle = `rgba(98, 255, 46, ${item.alpha * 0.45})`;
-      drawCapsule(ctx, -rad * 0.95, -rad * 0.08, rad * 0.38, rad * 0.18, 4); ctx.fill();
-      drawCapsule(ctx, -rad * 1.48, -rad * 0.04, rad * 0.38, rad * 0.18, 4); ctx.fill();
+      strokeWithOffset(() => {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + 0.3;
+          if (Math.abs(a - Math.PI) < 0.45) continue;
+          const x1 = Math.cos(a) * rad * 0.38;
+          const y1 = Math.sin(a) * rad * 0.38;
+          const x2 = Math.cos(a) * rad * 1.15;
+          const y2 = Math.sin(a) * rad * 1.15;
+          ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+          ctx.moveTo(x2, y2); ctx.lineTo(x2 + Math.cos(a + 0.4) * rad * 0.32, y2 + Math.sin(a + 0.4) * rad * 0.32);
+        }
+        ctx.moveTo(-rad * 0.4, 0); ctx.lineTo(-rad * 1.8, rad * 0.14);
+      }, 2.0, 2.2, 2.2);
 
-      // جسم سلولی و هسته
-      ctx.fillStyle = `rgba(16, 185, 129, ${item.alpha * 0.45})`;
-      ctx.strokeStyle = white;
-      ctx.lineWidth = 1.6;
+      // غلاف میلین
+      ctx.fillStyle = LIME;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      drawCapsule(ctx, -rad * 0.96, -rad * 0.08, rad * 0.36, rad * 0.18, 4); ctx.fill(); ctx.stroke();
+      drawCapsule(ctx, -rad * 1.48, -rad * 0.04, rad * 0.36, rad * 0.18, 4); ctx.fill(); ctx.stroke();
+
+      // جسم سلولی
+      ctx.fillStyle = LIME;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.0;
       ctx.beginPath(); ctx.arc(0, 0, rad * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = neon;
-      ctx.beginPath(); ctx.arc(0, 0, rad * 0.18, 0, Math.PI * 2); ctx.fill();
+      drawHalftoneDots(ctx, 0, 0, rad * 0.4, LIME_DARK, 5.5);
+      ctx.strokeStyle = CREAM;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.42, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = CREAM;
+      ctx.beginPath(); ctx.arc(-rad * 0.12, -rad * 0.14, rad * 0.09, 0, Math.PI * 2); ctx.fill();
     } else if (item.kind === 'virus') {
-      // ویروس کروی با شاخک‌های پروتئینی مشخص
-      ctx.strokeStyle = neon;
-      ctx.fillStyle = `rgba(98, 255, 46, ${item.alpha * 0.18})`;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 0, rad * 0.56, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      strokeWithOffset(() => {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = (i * Math.PI * 2) / 10;
+          ctx.moveTo(Math.cos(a) * rad * 0.54, Math.sin(a) * rad * 0.54);
+          ctx.lineTo(Math.cos(a) * rad * 0.94, Math.sin(a) * rad * 0.94);
+        }
+      }, 2.0, 2, 2);
+
       for (let i = 0; i < 10; i++) {
         const a = (i * Math.PI * 2) / 10;
-        const x1 = Math.cos(a) * rad * 0.56;
-        const y1 = Math.sin(a) * rad * 0.56;
-        const x2 = Math.cos(a) * rad * 0.95;
-        const y2 = Math.sin(a) * rad * 0.95;
-        ctx.strokeStyle = white;
+        ctx.fillStyle = LIME;
+        ctx.strokeStyle = INK;
         ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.fillStyle = neon;
-        ctx.beginPath(); ctx.arc(x2, y2, 3.0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(Math.cos(a) * rad * 0.94, Math.sin(a) * rad * 0.94, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       }
-      ctx.strokeStyle = white;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(0, 0, rad * 0.25, 0, Math.PI * 1.4); ctx.stroke();
+      ctx.fillStyle = LIME;
+      ctx.strokeStyle = CREAM;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawHalftoneDots(ctx, 0, 0, rad * 0.52, LIME_DARK, 5.2);
+      ctx.fillStyle = CREAM;
+      ctx.beginPath(); ctx.arc(-rad * 0.18, -rad * 0.18, rad * 0.1, 0, Math.PI * 2); ctx.fill();
     } else {
-      // باکتری کپسولی با پیلی و تاژک‌های موج‌دار
-      ctx.strokeStyle = white;
-      ctx.fillStyle = `rgba(16, 185, 129, ${item.alpha * 0.22})`;
-      ctx.lineWidth = 1.6;
+      // باکتری کپسولی کمیکی با پیلی و تاژک
+      ctx.strokeStyle = LIME;
+      ctx.lineWidth = 1.8;
+      for (const fx of [-rad * 0.34, 0, rad * 0.34]) {
+        ctx.beginPath(); ctx.moveTo(fx, -rad * 0.34); ctx.lineTo(fx, -rad * 0.56); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(fx, rad * 0.34); ctx.lineTo(fx, rad * 0.56); ctx.stroke();
+      }
+      ctx.strokeStyle = CREAM;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(rad * 0.72, 0);
+      ctx.bezierCurveTo(rad * 1.05, -rad * 0.25, rad * 1.25, rad * 0.28, rad * 1.55, 0);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(3, 3);
+      ctx.fillStyle = LIME;
+      drawCapsule(ctx, -rad * 0.72, -rad * 0.34, rad * 1.44, rad * 0.68, rad * 0.34);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#121512';
+      ctx.strokeStyle = CREAM;
+      ctx.lineWidth = 2.2;
       drawCapsule(ctx, -rad * 0.72, -rad * 0.34, rad * 1.44, rad * 0.68, rad * 0.34);
       ctx.fill();
       ctx.stroke();
-
-      ctx.strokeStyle = neon;
-      ctx.lineWidth = 1.3;
-      for (let fx of [-rad * 0.34, 0, rad * 0.34]) {
-        ctx.beginPath(); ctx.moveTo(fx, -rad * 0.34); ctx.lineTo(fx, -rad * 0.52); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(fx, rad * 0.34); ctx.lineTo(fx, rad * 0.52); ctx.stroke();
-      }
-      // تاژک موج‌دار
-      ctx.beginPath();
-      ctx.moveTo(-rad * 0.72, -rad * 0.08);
-      ctx.quadraticCurveTo(-rad * 1.15, -rad * 0.38, -rad * 1.5, -rad * 0.04);
-      ctx.moveTo(-rad * 0.72, rad * 0.1);
-      ctx.quadraticCurveTo(-rad * 1.1, rad * 0.42, -rad * 1.45, rad * 0.18);
-      ctx.stroke();
+      drawHalftoneDots(ctx, 0, 0, rad * 0.55, LIME, 6.2);
     }
-
     ctx.restore();
   }
 
-  function drawFrame(animate) {
-    if (animate) t++;
-    mouse.x += (mouse.tx - mouse.x) * 0.05;
-    mouse.y += (mouse.ty - mouse.y) * 0.05;
-
+  function frame() {
     ctx.clearRect(0, 0, w, h);
+    mouse.x += (mouse.tx - mouse.x) * 0.04;
+    mouse.y += (mouse.ty - mouse.y) * 0.04;
+    const ox = (mouse.x - 0.5) * 18;
+    const oy = (mouse.y - 0.5) * 14;
 
-    const heroClearX = w * 0.5;
-    const heroClearY = h * 0.26;
-    const clearRadius = Math.min(w, h) * 0.28;
-
-    items.forEach((item, idx) => {
-      if (animate) {
-        const dx = item.x - heroClearX;
-        const dy = item.y - heroClearY;
-        const dist = Math.hypot(dx, dy);
-        if (dist < clearRadius && dist > 1) {
-          item.vx += (dx / dist) * 0.02;
-          item.vy += (dy / dist) * 0.015;
-        }
-        item.vx = Math.max(-0.28, Math.min(0.28, item.vx));
-        item.vy = Math.max(-0.28, Math.min(0.28, item.vy));
-
-        item.x += item.vx;
-        item.y += item.vy;
-        item.angle += item.spin;
-
-        const pad = item.r * 2.0;
-        if (item.x < -pad) item.x = w + pad;
-        if (item.x > w + pad) item.x = -pad;
-        if (item.y < -pad) item.y = h + pad;
-        if (item.y > h + pad) item.y = -pad;
+    items.forEach((it, idx) => {
+      if (!reduceMotion) {
+        it.x += it.vx;
+        it.y += it.vy;
+        it.angle += it.spin;
+        if (it.x < -80) it.x = w + 60;
+        if (it.x > w + 80) it.x = -60;
+        if (it.y < -80) it.y = h + 60;
+        if (it.y > h + 80) it.y = -60;
       }
-
-      const parallax = ((idx % 3) + 1) * 14;
-      const px = item.x + (mouse.x - 0.5) * -parallax;
-      const py = item.y + (mouse.y - 0.5) * -parallax;
-      drawBioItem(item, px, py);
+      const depth = idx < 6 ? 1 : 0.55;
+      drawBioItem(it, it.x + ox * depth, it.y + oy * depth);
     });
-  }
 
-  function tick() {
-    if (!document.hidden) {
-      drawFrame(true);
-    }
-    rafId = requestAnimationFrame(tick);
+    t++;
+    if (!reduceMotion) rafId = requestAnimationFrame(frame);
   }
-
-  if (reduceMotion) {
-    drawFrame(false);
-  } else {
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      } else if (!document.hidden && rafId === null) {
-        tick();
-      }
-    });
-    tick();
-  }
+  frame();
 }
 """
 
 
-def resolve_og_image(cfg: dict) -> str:
-    explicit = cfg.get("og_image", "").strip()
-    if explicit:
-        return explicit
-    site_url = cfg.get("site_url", "").rstrip("/")
-    logo_rel = cfg.get("logo_image", "assets/logo_transparent.png").strip().lstrip("/")
-    if site_url and logo_rel:
-        return f"{site_url}/{logo_rel}"
-    return ""
-
-
-def render_wordmark_html(brand_name: str) -> str:
-    if brand_name == "BioMent":
-        return 'Bio<span class="ment">Ment</span>'
-    return html.escape(brand_name)
-
-
-def render_navbar(cfg: dict, root_prefix: str = "") -> str:
-    nav_html = []
-    for item in cfg.get("nav_links", []):
-        href = item["href"]
-        if root_prefix and href.startswith("#"):
-            href = f"{root_prefix}index.html{href}"
-        nav_html.append(f'<a href="{html.escape(href)}">{html.escape(item["label"])}</a>')
-
-    icons_html = []
-    for soc in cfg.get("socials", []):
-        svg = SOCIAL_ICONS.get(soc["name"], "")
-        icons_html.append(
-            f'<a href="{html.escape(soc["url"])}" target="_blank" rel="noopener" '
-            f'class="social-btn" aria-label="{html.escape(soc["name"])}" title="{html.escape(soc["name"])}">{svg}</a>'
-        )
-
-    handle = cfg.get("handle", "@bioment_lab")
-    return f"""
-<header class="navbar">
-  <div class="container navbar-inner">
-    <nav class="nav-links">
-      {''.join(nav_html)}
-    </nav>
-    <div class="social-cluster">
-      <div class="social-icons">
-        {''.join(icons_html)}
-      </div>
-      <span class="handle-badge">{html.escape(handle)}</span>
-    </div>
-  </div>
-</header>"""
-
-
-def render_page_shell(
-    title: str,
-    description: str,
-    body_html: str,
-    cfg: dict,
-    canonical: str = "",
-    json_ld: str = "",
-    root_prefix: str = "",
-    inline_assets: bool = False,
-    og_type: str = "website",
-) -> str:
-    head_extra = f'<link rel="canonical" href="{html.escape(canonical)}">\n' if canonical else ""
-    og_image = resolve_og_image(cfg)
-    if og_image:
-        head_extra += (
-            f'<meta property="og:image" content="{html.escape(og_image)}">\n'
-            f'<meta name="twitter:card" content="summary_large_image">\n'
-            f'<meta name="twitter:image" content="{html.escape(og_image)}">\n'
-        )
+def render_page(title: str, description: str, body_html: str, canonical: str = "", json_ld: dict | None = None, asset_prefix: str = "", og_type: str = "website") -> str:
+    ld_tag = ""
     if json_ld:
-        head_extra += f'<script type="application/ld+json">{json_ld}</script>\n'
-    manifest_link = f'<link rel="manifest" href="{root_prefix}manifest.json">' if not inline_assets else ""
+        ld_tag = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False)}</script>'
+    canonical_tag = f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">' if canonical else ""
     return f"""<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#030604">
   <title>{html.escape(title)}</title>
-  <meta name="description" content="{html.escape(description)}">
-  <meta property="og:title" content="{html.escape(title)}">
-  <meta property="og:description" content="{html.escape(description)}">
-  <meta property="og:type" content="{html.escape(og_type)}">
-  {manifest_link}
-  {head_extra}
+  <meta name="description" content="{html.escape(description, quote=True)}">
+  <meta name="theme-color" content="#0b0d0b">
+  <meta property="og:title" content="{html.escape(title, quote=True)}">
+  <meta property="og:description" content="{html.escape(description, quote=True)}">
+  <meta property="og:type" content="{og_type}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="manifest" href="{asset_prefix}manifest.json">
+  {canonical_tag}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>{BASE_CSS}</style>
+  {ld_tag}
 </head>
-<body id="top">
-  <canvas id="cellCanvas"></canvas>
-  <div class="lab-grid-overlay"></div>
-  {render_navbar(cfg, root_prefix=root_prefix)}
-  <main class="container">
-    {body_html}
-  </main>
+<body>
+  <canvas id="cellCanvas" aria-hidden="true"></canvas>
+  <div class="paper-grain-base" aria-hidden="true"></div>
+  <div class="lab-grid-overlay" aria-hidden="true"></div>
+  {body_html}
   <script>{APP_JS}</script>
 </body>
-</html>"""
+</html>
+"""
 
 
+def render_navbar(cfg: dict, home_href: str = "index.html") -> str:
+    handle = html.escape(cfg.get("handle", "@bioment_lab"))
+    raw_socials = cfg.get("socials", [])
+    social_pairs = []
+    if isinstance(raw_socials, dict):
+        social_pairs = list(raw_socials.items())
+    elif isinstance(raw_socials, list):
+        for s in raw_socials:
+            if isinstance(s, dict):
+                social_pairs.append((s.get("name") or s.get("label") or "", s.get("url") or ""))
+    social_btns = []
+    for name, url in social_pairs:
+        if not url:
+            continue
+        icon = SOCIAL_ICONS.get(name, SOCIAL_ICONS.get(name.title(), ""))
+        social_btns.append(
+            f'<a class="social-btn" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener" aria-label="{html.escape(name)}">{icon}</a>'
+        )
+    return f"""
+  <nav class="navbar">
+    <div class="container navbar-inner">
+      <div class="nav-links">
+        <a href="{home_href}">خانه</a>
+        <a href="{home_href}#feed">زیر میکروسکوپ</a>
+      </div>
+      <div class="social-cluster">
+        <span class="handle-badge">{handle}</span>
+        <div class="social-icons">{''.join(social_btns)}</div>
+      </div>
+    </div>
+  </nav>
+"""
+
+
+def render_logo_html(logo_uri: str, brand_name: str) -> str:
+    if logo_uri:
+        return f'<img class="bioment-transparent-img" src="{logo_uri}" alt="{html.escape(brand_name)}">'
+    # Fallback inline comic SVG emblem
+    return """
+    <svg class="bioment-transparent-img" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="BioMent Logo">
+      <circle cx="106" cy="106" r="70" fill="none" stroke="#b8f332" stroke-width="11" stroke-dasharray="365 95" stroke-linecap="round"/>
+      <circle cx="102" cy="102" r="70" fill="none" stroke="#f4efe1" stroke-width="11" stroke-dasharray="365 95" stroke-linecap="round"/>
+      <path d="M52 46 C72 34, 82 58, 92 72 C102 86, 120 90, 108 108 C96 126, 76 112, 74 96 C72 80, 32 58, 52 46 Z" fill="#b8f332" stroke="#050605" stroke-width="5"/>
+      <circle cx="62" cy="54" r="6" fill="#f4efe1"/>
+    </svg>
+    """
 
 
 def render_admin_html(cfg: dict) -> str:
@@ -847,11 +988,11 @@ def render_admin_html(cfg: dict) -> str:
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {{
-      --bg: #030604;
+      --bg: #0b0d0b;
       --surface: rgba(9, 16, 12, 0.9);
       --hairline: rgba(255, 255, 255, 0.1);
       --hairline-green: rgba(98, 255, 46, 0.28);
-      --neon: #62ff2e;
+      --neon: #b8f332;
       --danger: #ff5c5c;
       --text: #f3f7f4;
       --text-muted: #8e9e95;
@@ -1231,171 +1372,221 @@ def render_admin_html(cfg: dict) -> str:
 </html>"""
 
 
-def build(inline_preview_path: Path | None = None):
-    cfg = load_json(CONFIG_PATH, {})
+
+def build_site():
+    cfg = load_json(
+        CONFIG_PATH,
+        {
+            "site_name": "BioMent",
+            "tagline": "زیست‌شناسی و فناوری با لنز گیک — ساده، دقیق و تصویرپذیر",
+            "handle": "@bioment_lab",
+            "site_url": "https://bioment-lab.pages.dev",
+            "socials": {
+                "Telegram": "https://t.me/bioment_lab",
+                "YouTube": "https://youtube.com/@bioment_lab",
+            },
+        },
+    )
     posts = load_json(ARCHIVE_PATH, [])
-    posts = sorted(posts, key=lambda x: x.get("date_iso", ""), reverse=True)
+    if not isinstance(posts, list):
+        posts = []
 
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    if DIST_DIR.exists():
+        shutil.rmtree(DIST_DIR)
     POSTS_DIR.mkdir(parents=True, exist_ok=True)
-    logo_rel = cfg.get("logo_image", "assets/logo_transparent.png").strip()
-    if logo_rel and (ROOT / logo_rel).exists():
-        dest_logo = DIST_DIR / logo_rel
-        dest_logo.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / logo_rel, dest_logo)
 
-    sitemap_urls = [cfg.get("site_url", "").rstrip("/") + "/"]
-    for p in posts:
-        slug = slugify(p.get("id", p.get("title", "post")))
-        p["_slug"] = slug
-        canonical = f"{cfg.get('site_url', '').rstrip('/')}/posts/{slug}.html"
-        sitemap_urls.append(canonical)
+    site_url = cfg.get("site_url", "https://imalitaheri2003.github.io/bioment_lab").rstrip("/")
+    brand = cfg.get("brand_name") or cfg.get("site_name") or "BioMent"
+    tagline = cfg.get("hero_description") or cfg.get("tagline") or "سفری به تازه‌های بیوتکنولوژی و دنیای زیست‌شناسی"
+    logo_uri = resolve_logo_data_uri()
 
-        kind_label = "مقاله‌خوانی" if p.get("type") == "analysis" else "تازه‌ها"
-        ld = json.dumps({
+    # Copy assets if present
+    assets_src = ROOT / "assets"
+    if assets_src.exists():
+        shutil.copytree(assets_src, DIST_DIR / "assets", dirs_exist_ok=True)
+
+    # Sort newest first (supports both date_iso and date)
+    posts_sorted = sorted(posts, key=lambda p: str(p.get("date_iso") or p.get("date") or ""), reverse=True)
+
+    row_items = []
+    sitemap_urls = [f"{site_url}/"]
+
+    for i, p in enumerate(posts_sorted, start=1):
+        pid = p.get("id") or f"post-{i}"
+        slug = slugify(pid)
+        title = str(p.get("title") or "بدون عنوان")
+        body = str(p.get("body") or p.get("summary") or p.get("what_happened") or "")
+        raw_summary = str(p.get("summary") or p.get("what_happened") or "").strip()
+        summary = raw_summary or (body[:160] + ("..." if len(body) > 160 else ""))
+        date_display = str(p.get("date_jalali") or p.get("date") or p.get("date_iso") or "")
+        date_iso = str(p.get("date_iso") or p.get("date") or "")
+        is_analysis = str(p.get("type") or "").lower() in ("niche", "analysis", "deep")
+        kind_label = "مقاله‌خوانی" if is_analysis else "تازه‌ها"
+        category = str(p.get("category") or p.get("tag") or p.get("hashtag") or "").strip()
+        badge_text = f"{kind_label} • {category}" if category else kind_label
+        source_name = str(p.get("source_name") or p.get("source") or "BioMent")
+        source_url = str(p.get("source_url") or p.get("link") or "").strip()
+        if source_url == "#":
+            source_url = ""
+        youtube_url = str(p.get("youtube_url") or "").strip()
+        pill_cls = "pill analysis" if is_analysis else "pill"
+        post_href = f"posts/{slug}.html"
+
+        row_items.append(
+            f"""
+        <a class="post-row" href="{post_href}">
+          <div class="row-index">{i:02d}</div>
+          <div class="row-content">
+            <div class="row-top-meta">
+              <span class="{pill_cls}">{html.escape(badge_text)}</span>
+              {f'<span>{html.escape(date_display)}</span>' if date_display else ''}
+              <span>{html.escape(source_name)}</span>
+            </div>
+            <h3>{html.escape(title)}</h3>
+            <p>{html.escape(summary)}</p>
+          </div>
+          <span class="outline-cta">مطالعه ←</span>
+        </a>"""
+        )
+
+        # Build individual article page
+        yt_btn = (
+            f'<a class="btn-primary" href="{html.escape(youtube_url, quote=True)}" target="_blank" rel="noopener">تماشای ویدیو در یوتیوب</a>'
+            if youtube_url
+            else ""
+        )
+        src_btn = (
+            f'<a class="btn-primary" href="{html.escape(source_url, quote=True)}" target="_blank" rel="noopener">مشاهده منبع</a>'
+            if source_url
+            else ""
+        )
+        btns_html = f'<div style="display:flex; gap:10px; flex-wrap:wrap;">{yt_btn}{src_btn}</div>' if (yt_btn or src_btn) else ""
+        article_html = f"""
+  {render_navbar(cfg, home_href="../index.html")}
+  <main class="container">
+    <article class="article-wrap">
+      <a class="back-link" href="../index.html#feed">بازگشت به زیر میکروسکوپ →</a>
+      <div class="row-top-meta">
+        <span class="{pill_cls}">{html.escape(badge_text)}</span>
+        {f'<span>{html.escape(date_display)}</span>' if date_display else ''}
+      </div>
+      <h1>{html.escape(title)}</h1>
+      <div class="article-body">{html.escape(body)}</div>
+      <div class="source-box">
+        <span>منبع: <strong>{html.escape(source_name)}</strong></span>
+        {btns_html}
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer container">{html.escape(brand)} — {html.escape(cfg.get("handle", "@bioment_lab"))}</footer>
+"""
+        article_ld = {
             "@context": "https://schema.org",
             "@type": "Article",
-            "headline": p.get("title", ""),
-            "description": p.get("summary", ""),
-            "datePublished": p.get("date_iso", ""),
-            "publisher": {"@type": "Organization", "name": cfg.get("brand_name", "BioMent")},
-            "mainEntityOfPage": canonical,
-        }, ensure_ascii=False)
-
-        article_html = f"""
-        <article class="article-wrap">
-          <a href="../index.html" class="back-link">→ بازگشت به صفحه اصلی</a>
-          <div class="card-meta" style="display:flex; justify-content:space-between; margin-bottom:14px; font-size:0.82rem; color:var(--text-muted);">
-            <span class="pill {'analysis' if p.get('type') == 'analysis' else ''}">{kind_label}{(' • ' + html.escape(p.get('hashtag', ''))) if p.get('hashtag') else ''}</span>
-            <span>{html.escape(p.get('date_jalali', ''))}</span>
-          </div>
-          <h1>{html.escape(p.get('title', ''))}</h1>
-          <div class="article-body">{html.escape(p.get('body', p.get('summary', '')))}</div>
-          <div class="source-box">
-            <span>منبع: <strong>{html.escape(p.get('source_name', 'منبع اصلی'))}</strong></span>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              {(f'<a href="{html.escape(p["youtube_url"])}" target="_blank" rel="noopener" class="btn-primary">تماشای ویدیو در یوتیوب</a>') if p.get('youtube_url') else ''}
-              <a href="{html.escape(p.get('source_url', '#'))}" target="_blank" rel="noopener" class="btn-primary">مطالعه منبع اصلی</a>
-            </div>
-          </div>
-        </article>"""
-
-        full_post_page = render_page_shell(
-            title=f"{p.get('title', '')} | {cfg.get('brand_name', 'BioMent')}",
-            description=p.get("summary", ""),
-            body_html=article_html,
-            cfg=cfg,
-            canonical=canonical,
-            json_ld=ld,
-            root_prefix="../",
-            og_type="article",
+            "headline": title,
+            "datePublished": date_iso,
+            "description": summary[:160],
+            "publisher": {"@type": "Organization", "name": brand},
+            "mainEntityOfPage": f"{site_url}/posts/{slug}.html",
+        }
+        (POSTS_DIR / f"{slug}.html").write_text(
+            render_page(
+                title=f"{title} | {brand}",
+                description=summary[:160],
+                body_html=article_html,
+                canonical=f"{site_url}/posts/{slug}.html",
+                json_ld=article_ld,
+                asset_prefix="../",
+                og_type="article",
+            ),
+            encoding="utf-8",
         )
-        (POSTS_DIR / f"{slug}.html").write_text(full_post_page, encoding="utf-8")
+        sitemap_urls.append(f"{site_url}/posts/{slug}.html")
 
-    def build_index_html(inline_logo: bool = False) -> str:
-        logo_rel = cfg.get("logo_image", "assets/logo_transparent.png").strip()
-        logo_src = logo_rel
-        if inline_logo and logo_rel and (ROOT / logo_rel).exists():
-            b64 = base64.b64encode((ROOT / logo_rel).read_bytes()).decode("ascii")
-            logo_src = f"data:image/png;base64,{b64}"
+    # Build index.html
+    feed_html = "\n".join(row_items) if row_items else ""
+    index_body = f"""
+  {render_navbar(cfg, home_href="index.html")}
+  <header class="hero">
+    <div class="container">
+      <div class="hero-hud-row">
+        <span class="hud-tag">LAB // EDITION 02</span>
+        <span>CELLULAR COMIC ARCHIVE</span>
+      </div>
+      <div class="hero-center">
+        <div class="logo-orbit">
+          {render_logo_html(logo_uri, brand)}
+        </div>
+        <h1 class="hero-wordmark">Bio<span class="ment">Ment</span></h1>
+        <p class="hero-brand-fa">{html.escape(tagline)}</p>
+      </div>
+    </div>
+  </header>
 
-        rows_html = []
-        for idx, p in enumerate(posts, start=1):
-            ptype = p.get("type", "news")
-            kind_label = "مقاله‌خوانی" if ptype == "analysis" else "تازه‌ها"
-            pill_cls = "pill analysis" if ptype == "analysis" else "pill"
-            rows_html.append(f"""
-            <a href="posts/{p['_slug']}.html" class="post-row" data-type="{html.escape(ptype)}">
-              <span class="row-index">{idx:02d}</span>
-              <div class="row-content">
-                <div class="row-top-meta">
-                  <span class="{pill_cls}">{kind_label}{(' • ' + html.escape(p.get('hashtag', ''))) if p.get('hashtag') else ''}</span>
-                  <span>{html.escape(p.get('date_jalali', ''))}</span>
-                  <span>• {html.escape(p.get('source_name', ''))}</span>
-                </div>
-                <h3>{html.escape(p.get('title', ''))}</h3>
-                <p>{html.escape(p.get('summary', ''))}</p>
-              </div>
-              <span class="outline-cta">مشاهده ←</span>
-            </a>""")
+  <main class="container feed-section" id="feed">
+    <div class="toolbar">
+      <div class="section-heading">
+        <span class="live-dot"></span>
+        <span>زیر میکروسکوپ</span>
+        <span class="section-count">{len(posts_sorted)}</span>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="جستجو در مطالب..." aria-label="جستجو">
+      </div>
+    </div>
 
-        brand_name = cfg.get("brand_name", "BioMent")
-        tagline = cfg.get("hero_description") or "سفری به تازه‌های بیوتکنولوژی و دنیای زیست‌شناسی"
-        tagline_html = f'<p class="hero-brand-fa">{html.escape(tagline)}</p>' if tagline else ""
+    <div class="post-list">{feed_html}</div>
+    <div class="empty-state" id="emptyState">مطلبی با این عبارت پیدا نشد.</div>
+  </main>
 
-        index_body = f"""
-        <section class="hero">
-          <div class="hero-hud-row">
-            <span class="hud-tag">CELLULAR // ACTIVE</span>
-            <span class="hud-tag">NEURAL // SYNC</span>
-          </div>
-          <div class="hero-center">
-            <div class="logo-orbit">
-              <img src="{html.escape(logo_src)}" alt="{html.escape(brand_name)}" class="bioment-transparent-img">
-            </div>
-            <h1 class="hero-wordmark">{render_wordmark_html(brand_name)}</h1>
-            {tagline_html}
-          </div>
-        </section>
-
-        <section id="feed" class="feed-section">
-          <div class="toolbar">
-            <h2 class="section-heading">
-              <span class="live-dot"></span>
-              <span>زیر میکروسکوپ</span>
-              <span class="section-count">{len(posts)}</span>
-            </h2>
-            <div class="search-box">
-              <input id="searchInput" type="search" placeholder="جستجو در مطالب...">
-            </div>
-          </div>
-
-          <div class="post-list">
-            {''.join(rows_html)}
-          </div>
-          <div id="emptyState" class="empty-state">موردی پیدا نشد.</div>
-        </section>
-        """
-
-        return render_page_shell(
-            title=f"{brand_name} | {cfg.get('brand_fa', 'بایومنت')}",
+  <footer class="site-footer container">
+    {html.escape(brand)} — {html.escape(cfg.get("handle", "@bioment_lab"))}
+  </footer>
+"""
+    org_ld = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": brand,
+        "url": site_url,
+        "description": tagline,
+    }
+    (DIST_DIR / "index.html").write_text(
+        render_page(
+            title=f"{brand} | {tagline}",
             description=tagline,
             body_html=index_body,
-            cfg=cfg,
-            canonical=cfg.get("site_url", "").rstrip("/") + "/",
-            inline_assets=inline_logo,
-        )
+            canonical=f"{site_url}/",
+            json_ld=org_ld,
+        ),
+        encoding="utf-8",
+    )
 
-    (DIST_DIR / "index.html").write_text(build_index_html(inline_logo=False), encoding="utf-8")
+    # admin.html
     (DIST_DIR / "admin.html").write_text(render_admin_html(cfg), encoding="utf-8")
-    if inline_preview_path:
-        inline_preview_path.parent.mkdir(parents=True, exist_ok=True)
-        inline_preview_path.write_text(build_index_html(inline_logo=True), encoding="utf-8")
 
+    # manifest.json
     manifest = {
-        "name": f"{cfg.get('brand_name', 'BioMent')} | {cfg.get('brand_fa', 'بایومنت')}",
-        "short_name": cfg.get("brand_name", "BioMent"),
-        "start_url": "/index.html",
+        "name": brand,
+        "short_name": brand,
+        "start_url": "./index.html",
         "display": "standalone",
-        "background_color": "#030604",
-        "theme_color": "#030604",
-        "description": cfg.get("hero_description", "سفری به تازه‌های بیوتکنولوژی و دنیای زیست‌شناسی"),
-        "dir": "rtl",
-        "lang": "fa"
+        "background_color": "#0b0d0b",
+        "theme_color": "#b8f332",
+        "description": tagline,
     }
     (DIST_DIR / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
+    # sitemap.xml
     urls_xml = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in sitemap_urls)
     sitemap = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls_xml}\n</urlset>\n'
     (DIST_DIR / "sitemap.xml").write_text(sitemap, encoding="utf-8")
-    (DIST_DIR / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {cfg.get('site_url', '').rstrip('/')}/sitemap.xml\n",
-        encoding="utf-8"
-    )
-    print(f"Built {len(posts)} posts into {DIST_DIR}")
+
+    # robots.txt
+    robots = f"User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {site_url}/sitemap.xml\n"
+    (DIST_DIR / "robots.txt").write_text(robots, encoding="utf-8")
+
+    print(f"[OK] Built comic edition into {DIST_DIR} ({len(posts_sorted)} posts).")
 
 
 if __name__ == "__main__":
-    import sys
-    preview = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    build(inline_preview_path=preview)
+    build_site()
