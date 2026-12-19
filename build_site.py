@@ -69,7 +69,7 @@ BASE_CSS = """
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; max-width: 100%; }
 body {
   background-color: var(--bg);
   color: var(--text);
@@ -85,7 +85,7 @@ a { color: inherit; text-decoration: none; }
 #cellCanvas {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   pointer-events: none;
   z-index: 0;
@@ -551,10 +551,29 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 720px) {
+  .container { padding: 0 18px; }
   .nav-links { display: none; }
-  .navbar-inner { justify-content: center; }
-  .hero { padding: 48px 0 54px; }
-  .feed-section { padding: 38px 0 64px; }
+  .navbar-inner { justify-content: center; height: 56px; gap: 8px; }
+  .social-cluster { gap: 8px; flex-wrap: nowrap; max-width: 100%; }
+  .handle-badge { font-size: 0.72rem; padding: 2px 9px; white-space: nowrap; }
+  .social-icons { gap: 5px; }
+  .social-btn { width: 29px; height: 29px; }
+  .social-btn svg { width: 13px; height: 13px; }
+  .hero { padding: 38px 0 46px; }
+  .hero-hud-row { font-size: 0.6rem; margin-bottom: 24px; gap: 8px; }
+  .hud-tag { padding: 2px 8px; }
+  .bioment-transparent-img { width: 158px; }
+  .hero-brand-fa { font-size: 0.92rem; padding: 0 6px; }
+  .feed-section { padding: 32px 0 60px; }
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-bottom: 18px;
+  }
+  .section-heading { justify-content: flex-start; font-size: 1.02rem; }
+  .search-box { flex: 1 1 auto; width: 100%; max-width: 100%; }
+  .search-box input { width: 100%; padding: 10px 16px; }
   .post-row {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -562,7 +581,6 @@ a { color: inherit; text-decoration: none; }
     box-shadow: 3px 3px 0 var(--ink);
   }
   .row-index { width: 52px; }
-  .hero-hud-row { font-size: 0.64rem; }
   .article-wrap { padding: 24px 18px; box-shadow: 4px 4px 0 var(--lime); }
 }
 """
@@ -649,6 +667,7 @@ if (canvas) {
     { kind: 'virus', side: 'left', xF: 0.21, yF: 0.39, r: 21, angle: 0.3 }
   ];
 
+  const isMobile = () => w < 720;
   const items = bioSpecs.map((sp, i) => ({
     x: sp.xF * w,
     y: sp.yF * h,
@@ -659,7 +678,8 @@ if (canvas) {
     angle: sp.angle,
     spin: (Math.random() - 0.5) * 0.0018,
     phase: i * 1.15,
-    alpha: i < 6 ? 0.34 : 0.20
+    alpha: i < 6 ? 0.34 : 0.20,
+    mobileShow: i < 4
   }));
 
   function strokeWithOffset(pathFn, lineW, ox, oy) {
@@ -876,8 +896,14 @@ if (canvas) {
         if (it.y < -80) it.y = h + 60;
         if (it.y > h + 80) it.y = -60;
       }
+      if (isMobile() && !it.mobileShow) return;
       const depth = idx < 6 ? 1 : 0.55;
+      const origR = it.r;
+      const origA = it.alpha;
+      if (isMobile()) { it.r = origR * 0.72; it.alpha = 0.16; }
       drawBioItem(it, it.x + ox * depth, it.y + oy * depth);
+      it.r = origR;
+      it.alpha = origA;
     });
 
     t++;
